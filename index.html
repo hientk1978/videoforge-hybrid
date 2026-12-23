@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoForge Studio Hybrid — GitHub Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1219; --panel: #171c26; --panel-2: #1f2634;
+      --text: #e8edf7; --muted: #9aa7bd; --accent: #4f8cff;
+      --accent-2: #22c55e; --border: #2b3548;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; }
+    .container {
+      display: grid; grid-template-columns: 390px 1fr; gap: 18px;
+      padding: 18px 22px; max-width: 1440px; margin: 0 auto;
+    }
+    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 0.96rem; color: #fff; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 9px 0 4px; }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      font-size: 0.88rem; font-family: inherit;
+    }
+    textarea { min-height: 118px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button, .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 12px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.success { background: var(--accent-2); color: #07160c; }
+    .stage-wrap {
+      background: #07090d; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center;
+    }
+    canvas { max-width: 100%; max-height: 66vh; border-radius: 8px; background: #000; }
+    .scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .scene {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px;
+    }
+    .scene img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; background: #0b0e14; }
+    .scene-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
+    .status { font-size: 0.84rem; color: var(--muted); margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>VideoForge Studio Hybrid</h1>
+      <p>Biên tập Storyboard trên GitHub Pages &amp; xuất project.json để render MP4 H.264 chuẩn bằng FFmpeg</p>
+    </div>
+    <div class="btn-row" style="margin:0;">
+      <button id="previewBtn" class="secondary">Xem thử</button>
+      <button id="exportJsonBtn" class="success">Xuất project.json</button>
+      <label class="btn secondary" style="margin:0;cursor:pointer;">
+        Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="card">
+        <h2>1. Kịch bản &amp; File thoại có sẵn</h2>
+        <label>Tên dự án</label>
+        <input id="titleInput" type="text" value="Tin nhanh 9:16" />
+
+        <label>File giọng đọc tiếng Việt (MP3/WAV)</label>
+        <input id="audioInput" type="file" accept="audio/*" />
+        <div id="audioInfo" class="status" style="text-align:left;margin-top:4px;">Chưa tải file thoại (dùng thời lượng mặc định).</div>
+
+        <label>Kịch bản (mỗi dòng = 1 cảnh)</label>
+        <textarea id="scriptInput">Tin nhanh: Nhiều địa phương đẩy mạnh chuyển đổi số trong quản lý hành chính.
+Người dân có thể tra cứu hồ sơ trực tuyến nhanh hơn và giảm giấy tờ.
+Các chuyên gia khuyến nghị chuẩn hóa dữ liệu ngay từ cấp cơ sở.</textarea>
+
+        <label>Ảnh tải lên có sẵn (tùy chọn)</label>
+        <input id="imageInput" type="file" accept="image/*" multiple />
+
+        <div class="btn-row">
+          <button id="buildBtn">Dựng Storyboard</button>
+          <button id="genAllBtn" class="secondary">AI tạo ảnh cho mọi cảnh</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Cấu hình AI Ảnh &amp; Khung hình</h2>
+        <label>Phong cách gợi ý chung cho AI ảnh</label>
+        <input id="styleInput" type="text" value="photorealistic editorial news photography, natural lighting, sharp focus, no text" />
+
+        <label>Nguồn AI tạo ảnh</label>
+        <select id="aiSourceSelect">
+          <option value="pollinations">Pollinations (Miễn phí trực tiếp, không cần key)</option>
+          <option value="external-links">Chỉ copy prompt &amp; mở Gemini</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label>Tỷ lệ khung hình</label>
+            <select id="ratioSelect">
+              <option value="9:16" selected>9:16 (720×1280)</option>
+              <option value="16:9">16:9 (1280×720)</option>
+              <option value="1:1">1:1 (1080×1080)</option>
+            </select>
+          </div>
+          <div>
+            <label>Giây / cảnh (khi không có audio)</label>
+            <input id="durationInput" type="number" min="2" max="20" value="4" />
+          </div>
+        </div>
+
+        <label>Chuyển động ảnh</label>
+        <select id="motionSelect">
+          <option value="zoom-in">Zoom vào (Ken Burns)</option>
+          <option value="zoom-out">Zoom ra</option>
+          <option value="pan-right">Lướt ngang</option>
+          <option value="static">Tĩnh</option>
+        </select>
+      </div>
+    </section>
+
+    <section>
+      <div class="stage-wrap">
+        <canvas id="stage" width="720" height="1280"></canvas>
+        <div id="status" class="status">Sẵn sàng.</div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h2>Storyboard &amp; AI Ảnh từng cảnh</h2>
+        <div id="scenesList" class="scenes"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('stage');
+    const ctx = canvas.getContext('2d');
+    let uploadedImages = [];
+    let scenes = [];
+    let audioFileName = 'assets/voice.mp3';
+    let audioFileUrl = null;
+    let audioDuration = 0;
+    let isBusy = false;
+
+    function getResolution() {
+      const r = $('ratioSelect').value;
+      if (r === '16:9') return { width: 1280, height: 720, fps: 30 };
+      if (r === '1:1') return { width: 1080, height: 1080, fps: 30 };
+      return { width: 720, height: 1280, fps: 30 };
+    }
+
+    function updateCanvasSize() {
+      const res = getResolution();
+      canvas.width = res.width;
+      canvas.height = res.height;
+    }
+
+    $('ratioSelect').addEventListener('change', () => {
+      updateCanvasSize();
+      if (scenes[0]) drawFrame(scenes[0], 0.2);
+    });
+
+    $('imageInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      uploadedImages = await Promise.all(files.map((f, i) => new Promise((res) => {
+        const img = new Image();
+        img.onload = () => res({ img, src: img.src, fileName: `assets/${f.name || `scene-${i+1}.jpg`}` });
+        img.src = URL.createObjectURL(f);
+      })));
+      $('status').textContent = `Đã tải ${uploadedImages.length} ảnh có sẵn.`;
+    });
+
+    $('audioInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      audioFileName = `assets/${f.name}`;
+      audioFileUrl = URL.createObjectURL(f);
+      const a = new Audio(audioFileUrl);
+      a.onloadedmetadata = () => {
+        audioDuration = Number.isFinite(a.duration) ? a.duration : 0;
+        $('audioInfo').textContent = `Đã tải: ${f.name} (${audioDuration.toFixed(1)}s)`;
+        buildScenes(true);
+      };
+    });
+
+    function buildPrompt(text) {
+      return `${text}. Aspect ratio ${$('ratioSelect').value}. ${$('styleInput').value.trim()}`;
+    }
+
+    function buildScenes(keepExisting = true) {
+      updateCanvasSize();
+      const lines = $('scriptInput').value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+      const count = Math.max(lines.length, uploadedImages.length, 1);
+      const weights = Array.from({ length: count }, (_, i) => Math.max(12, (lines[i] || '').length));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      const fallbackSec = Math.max(2, Number($('durationInput').value) || 4);
+
+      const prev = scenes;
+      scenes = Array.from({ length: count }, (_, i) => {
+        const text = lines[i] || `Cảnh ${i + 1}`;
+        const dur = audioDuration > 0 ? Math.max(1.5, (weights[i] / totalWeight) * audioDuration) : fallbackSec;
+        const kept = keepExisting && prev[i] ? prev[i] : null;
+        const fallbackImg = uploadedImages.length ? uploadedImages[i % uploadedImages.length] : null;
+        return {
+          id: i + 1,
+          caption: text,
+          duration: Number(dur.toFixed(2)),
+          motion: $('motionSelect').value,
+          prompt: kept?.prompt || buildPrompt(text),
+          imageObj: kept?.imageObj || fallbackImg,
+          imagePath: kept?.imagePath || fallbackImg?.fileName || `assets/scene-${i + 1}.jpg`
+        };
+      });
+      renderScenes();
+      drawFrame(scenes[0], 0.2);
+      $('status').textContent = `Đã dựng ${scenes.length} cảnh.`;
+    }
+
+    function renderScenes() {
+      $('scenesList').innerHTML = scenes.map((sc, i) => `
+        <div class="scene">
+          ${sc.imageObj ? `<img src="${sc.imageObj.src}" alt="Cảnh ${i + 1}" />` : `<div style="height:120px;background:#0b0e14;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#778;">Chưa có ảnh</div>`}
+          <div class="scene-meta"><strong>Cảnh ${i + 1}</strong><span>${sc.duration}s</span></div>
+          <div>${esc(sc.caption)}</div>
+          <input type="text" data-idx="${i}" class="prompt-edit" value="${esc(sc.prompt)}" />
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="secondary gen-one" data-idx="${i}">Tạo ảnh AI</button>
+            <button type="button" class="secondary copy-one" data-idx="${i}">Copy prompt</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.prompt-edit').forEach((el) => {
+        el.addEventListener('change', (e) => { scenes[Number(e.target.dataset.idx)].prompt = e.target.value; });
+      });
+      document.querySelectorAll('.gen-one').forEach((el) => {
+        el.addEventListener('click', () => generateAiImage(Number(el.dataset.idx)));
+      });
+      document.querySelectorAll('.copy-one').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          navigator.clipboard?.writeText(scenes[Number(e.target.dataset.idx)].prompt);
+          $('status').textContent = 'Đã sao chép prompt.';
+        });
+      });
+    }
+
+    async function generateAiImage(idx) {
+      const sc = scenes[idx];
+      if (!sc) return;
+      if ($('aiSourceSelect').value === 'external-links') {
+        navigator.clipboard?.writeText(sc.prompt);
+        window.open('https://gemini.google.com', '_blank', 'noopener');
+        return;
+      }
+      const [w, h] = canvas.width > canvas.height ? [1280, 720] : canvas.width < canvas.height ? [720, 1280] : [1024, 1024];
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(sc.prompt)}?width=${w}&height=${h}&nologo=true&seed=${Date.now() + idx}`;
+      $('status').textContent = `Đang tạo ảnh AI Cảnh ${idx + 1}...`;
+      await new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => { sc.imageObj = { img, src: url }; resolve(); };
+        img.onerror = () => resolve();
+        img.src = url;
+      });
+      renderScenes();
+      drawFrame(sc, 0.25);
+      $('status').textContent = `Xong ảnh AI Cảnh ${idx + 1}.`;
+    }
+
+    async function generateAllImages() {
+      for (let i = 0; i < scenes.length; i++) await generateAiImage(i);
+    }
+
+    function drawFrame(scene, progress) {
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, '#0f294a'); g.addColorStop(1, '#1e293b');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (scene?.imageObj) {
+        const img = scene.imageObj.img;
+        const base = Math.max(canvas.width / img.width, canvas.height / img.height);
+        let scale = base, ox = 0;
+        const motion = scene.motion || $('motionSelect').value;
+        if (motion === 'zoom-in') scale = base * (1 + 0.1 * progress);
+        else if (motion === 'zoom-out') scale = base * (1.1 - 0.1 * progress);
+        else if (motion === 'pan-right') { scale = base * 1.08; ox = (progress - 0.5) * 50; }
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (canvas.width - w) / 2 + ox, (canvas.height - h) / 2, w, h);
+      }
+
+      const boxH = Math.round(canvas.height * 0.22);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
+      ctx.fillStyle = '#fff';
+      ctx.font = `600 ${Math.round(canvas.width * 0.036)}px 'Be Vietnam Pro', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      wrapText(scene?.caption || '', canvas.width / 2, canvas.height - boxH / 2, canvas.width * 0.88, Math.round(canvas.width * 0.048));
+    }
+
+    function wrapText(text, x, y, maxW, lh) {
+      const words = text.split(' ');
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const t = line ? `${line} ${w}` : w;
+        if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; }
+        else line = t;
+      }
+      if (line) lines.push(line);
+      const startY = y - ((lines.length - 1) * lh) / 2;
+      lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lh));
+    }
+
+    async function runPreview() {
+      if (isBusy) return;
+      if (!scenes.length) buildScenes(false);
+      isBusy = true;
+      let audioEl = null;
+      if (audioFileUrl) {
+        audioEl = new Audio(audioFileUrl);
+        await audioEl.play().catch(() => {});
+      }
+      for (let i = 0; i < scenes.length; i++) {
+        const sc = scenes[i];
+        const ms = sc.duration * 1000;
+        const start = performance.now();
+        $('status').textContent = `Đang xem thử cảnh ${i + 1}/${scenes.length}...`;
+        await new Promise((resolve) => {
+          function tick(now) {
+            const p = Math.min(1, (now - start) / ms);
+            drawFrame(sc, p);
+            if (p < 1) requestAnimationFrame(tick);
+            else resolve();
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+      if (audioEl) audioEl.pause();
+      $('status').textContent = 'Xem thử hoàn tất.';
+      isBusy = false;
+    }
+
+    function exportProjectJson() {
+      if (!scenes.length) buildScenes(false);
+      const payload = {
+        title: $('titleInput').value.trim() || 'VideoForge Project',
+        aspect: $('ratioSelect').value,
+        resolution: getResolution(),
+        audio: {
+          voice_path: audioFileUrl ? audioFileName : null,
+          bgm_path: null,
+          bgm_volume: 0.12
+        },
+        scenes: scenes.map((sc, i) => ({
+          id: i + 1,
+          duration: sc.duration,
+          image_path: sc.imagePath,
+          motion: sc.motion,
+          caption: sc.caption,
+          ai_prompt: sc.prompt
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'project.json';
+      a.click();
+      $('status').textContent = 'Đã xuất project.json. Đặt cùng thư mục assets/ để chạy render_mp4.py.';
+    }
+
+    function importProjectJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          $('titleInput').value = data.title || 'VideoForge Project';
+          if (data.aspect) $('ratioSelect').value = data.aspect;
+          updateCanvasSize();
+          scenes = (data.scenes || []).map((sc, i) => ({
+            id: sc.id || i + 1,
+            duration: Number(sc.duration) || 4,
+            imagePath: sc.image_path || `assets/scene-${i + 1}.jpg`,
+            motion: sc.motion || 'zoom-in',
+            caption: sc.caption || '',
+            prompt: sc.ai_prompt || '',
+            imageObj: null
+          }));
+          $('scriptInput').value = scenes.map((s) => s.caption).join('\n');
+          renderScenes();
+          drawFrame(scenes[0], 0.2);
+          $('status').textContent = `Đã nhập ${scenes.length} cảnh từ JSON.`;
+        } catch {
+          $('status').textContent = 'File JSON không hợp lệ.';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    $('buildBtn').addEventListener('click', () => buildScenes(true));
+    $('genAllBtn').addEventListener('click', generateAllImages);
+    $('previewBtn').addEventListener('click', runPreview);
+    $('exportJsonBtn').addEventListener('click', exportProjectJson);
+    $('importJsonInput').addEventListener('change', importProjectJson);
+    buildScenes(false);
+  </script>
+</body>
+</html>

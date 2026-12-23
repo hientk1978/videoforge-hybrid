@@ -1,0 +1,4 @@
+_build/
+output_h264.mp4
+__pycache__/
+*.pyc

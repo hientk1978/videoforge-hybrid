@@ -1,0 +1,24 @@
+{
+  "title": "Tin nhanh 9:16",
+  "aspect": "9:16",
+  "resolution": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30
+  },
+  "audio": {
+    "voice_path": null,
+    "bgm_path": null,
+    "bgm_volume": 0.12
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "duration": 4.0,
+      "image_path": "assets/scene-1.jpg",
+      "motion": "zoom-in",
+      "caption": "Tin nhanh: Nhiều địa phương đẩy mạnh chuyển đổi số trong quản lý hành chính.",
+      "ai_prompt": "photorealistic editorial news photography, natural lighting, no text"
+    }
+  ]
+}

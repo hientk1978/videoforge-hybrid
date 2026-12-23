@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "title",
+    "resolution",
+    "audio",
+    "scenes"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "aspect": {
+      "type": "string",
+      "enum": [
+        "9:16",
+        "16:9",
+        "1:1"
+      ]
+    },
+    "resolution": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "fps"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "fps": {
+          "type": "integer"
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "voice_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bgm_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bgm_volume": {
+          "type": "number"
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "duration",
+          "image_path",
+          "caption"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "image_path": {
+            "type": "string"
+          },
+          "motion": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "ai_prompt": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
